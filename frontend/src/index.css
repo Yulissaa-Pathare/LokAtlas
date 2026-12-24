@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Let the app fill the whole screen so the map can be full-screen. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
