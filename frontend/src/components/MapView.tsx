@@ -1,12 +1,29 @@
+import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { MapContainer, TileLayer } from 'react-leaflet'
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
+import markerIcon from 'leaflet/dist/images/marker-icon.png'
+import markerShadow from 'leaflet/dist/images/marker-shadow.png'
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import type { PlaceSummary } from '../types/place'
+
+// Leaflet finds its pin images using a path guess that breaks once Vite bundles the app,
+// so we hand it the image files directly. Without this, pins show as broken images.
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+})
 
 // Leaflet uses [latitude, longitude] order.
 // Approximate centre of Marine Drive. Check this on openstreetmap.org and adjust if needed.
 const MARINE_DRIVE_CENTER: [number, number] = [18.944, 72.823]
 const START_ZOOM = 15
 
-export default function MapView() {
+interface MapViewProps {
+  places: PlaceSummary[]
+}
+
+export default function MapView({ places }: MapViewProps) {
   return (
     <MapContainer
       center={MARINE_DRIVE_CENTER}
@@ -19,6 +36,13 @@ export default function MapView() {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+
+      {places.map((place) => (
+        // `key` lets React tell the pins apart when the list changes.
+        <Marker key={place.slug} position={[place.latitude, place.longitude]}>
+          <Popup>{place.name}</Popup>
+        </Marker>
+      ))}
     </MapContainer>
   )
 }
