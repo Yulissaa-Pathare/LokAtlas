@@ -10,7 +10,7 @@
 - [x] M2 First API (code done; waiting for the first 6 rows in places.csv)
 - [x] M3 Database (PostgreSQL + PostGIS in Docker)
 - [x] M4 Place card (tap a pin, then "Read more" for the story)
-- [ ] M5 Category filter
+- [x] M5 Category filter (filter buttons, filtered by the API)
 - [ ] M6 Split work
 - [ ] M7 Release
 

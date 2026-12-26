@@ -110,3 +110,28 @@ def test_get_unknown_place_returns_404():
     response = client.get("/api/places/no-such-place")
     assert response.status_code == 404
     assert response.json() == {"detail": "Place not found"}
+
+
+def test_filter_places_by_category(db):
+    for slug, category in [("test-food", "food"), ("test-sight", "sight")]:
+        db.add(
+            Place(
+                slug=slug,
+                name=slug,
+                category=category,
+                location="SRID=4326;POINT(72.5 18.5)",
+                blurb="Only exists during this test.",
+            )
+        )
+    db.flush()
+
+    places = client.get("/api/places?category=food").json()
+    slugs = [p["slug"] for p in places]
+    assert "test-food" in slugs
+    assert "test-sight" not in slugs
+    assert all(p["category"] == "food" for p in places)
+
+
+def test_unknown_category_is_rejected():
+    response = client.get("/api/places?category=beach")
+    assert response.status_code == 422

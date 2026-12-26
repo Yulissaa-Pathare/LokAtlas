@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Place
-from app.schemas import PlaceDetail, PlaceSummary
+from app.schemas import Category, PlaceDetail, PlaceSummary
 
 router = APIRouter(prefix="/api/places", tags=["places"])
 
@@ -36,9 +36,15 @@ SUMMARY_COLUMNS = (
 
 
 @router.get("", response_model=list[PlaceSummary])
-def list_places(db: Session = Depends(get_db)):
-    """All places, without their full story."""
+def list_places(category: Category | None = None, db: Session = Depends(get_db)):
+    """All places, without their full story. Add ?category=food to get one category.
+
+    Because `category` is typed as Category, FastAPI rejects unknown values
+    (like ?category=beach) with a 422 error before this function even runs.
+    """
     query = select(*SUMMARY_COLUMNS).order_by(Place.name)
+    if category is not None:
+        query = query.where(Place.category == category)
     rows = db.execute(query).mappings().all()
     return [PlaceSummary(**row) for row in rows]
 
