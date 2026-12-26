@@ -83,3 +83,30 @@ def test_database_rejects_unknown_category(db):
     # Both are DBAPIErrors, so check for that and for the constraint's name.
     with pytest.raises(DBAPIError, match="places_category_check"):
         db.flush()
+
+
+def test_get_one_place_includes_story(db):
+    db.add(
+        Place(
+            slug="test-place",
+            name="Test Place",
+            category="food",
+            location="SRID=4326;POINT(72.5 18.5)",
+            blurb="Only exists during this test.",
+            story="The full story.",
+        )
+    )
+    db.flush()
+
+    response = client.get("/api/places/test-place")
+    assert response.status_code == 200
+    place = response.json()
+    assert place["name"] == "Test Place"
+    assert place["story"] == "The full story."
+    assert place["latitude"] == pytest.approx(18.5)
+
+
+def test_get_unknown_place_returns_404():
+    response = client.get("/api/places/no-such-place")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Place not found"}

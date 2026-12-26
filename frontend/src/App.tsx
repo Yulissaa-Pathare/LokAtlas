@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { fetchPlaces } from './api/places'
 import MapView from './components/MapView'
+import PlaceCard from './components/PlaceCard'
 import type { PlaceSummary } from './types/place'
 
 export default function App() {
   const [places, setPlaces] = useState<PlaceSummary[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // The place whose card is open, or null when no card is showing.
+  const [selectedPlace, setSelectedPlace] = useState<PlaceSummary | null>(null)
 
   // Runs once, after the first render: ask the API for the places.
   useEffect(() => {
@@ -18,7 +21,11 @@ export default function App() {
 
   return (
     <main className="relative h-full w-full">
-      <MapView places={places} />
+      <MapView places={places} onSelectPlace={setSelectedPlace} />
+
+      {selectedPlace && (
+        <PlaceCard place={selectedPlace} onClose={() => setSelectedPlace(null)} />
+      )}
 
       {/* Status messages float above the map. z-[1000] puts them above Leaflet's layers. */}
       {isLoading && <StatusBanner>Loading places…</StatusBanner>}

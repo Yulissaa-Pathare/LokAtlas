@@ -9,7 +9,7 @@
 - [x] M1 Map: full-screen map centred on Marine Drive, no pins
 - [x] M2 First API (code done; waiting for the first 6 rows in places.csv)
 - [x] M3 Database (PostgreSQL + PostGIS in Docker)
-- [ ] M4 Place card
+- [x] M4 Place card (tap a pin, then "Read more" for the story)
 - [ ] M5 Category filter
 - [ ] M6 Split work
 - [ ] M7 Release

@@ -27,3 +27,9 @@ class PlaceSummary(BaseModel):
     photo_credit: str | None = None
     source: str | None = None
     last_verified: date | None = None
+
+
+class PlaceDetail(PlaceSummary):
+    """One place with everything, including the full story. Used by GET /api/places/{slug}."""
+
+    story: str | None = None

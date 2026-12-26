@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import { MapContainer, Marker, TileLayer } from 'react-leaflet'
 import type { PlaceSummary } from '../types/place'
 
 // Leaflet finds its pin images using a path guess that breaks once Vite bundles the app,
@@ -21,9 +21,10 @@ const START_ZOOM = 15
 
 interface MapViewProps {
   places: PlaceSummary[]
+  onSelectPlace: (place: PlaceSummary) => void
 }
 
-export default function MapView({ places }: MapViewProps) {
+export default function MapView({ places, onSelectPlace }: MapViewProps) {
   return (
     <MapContainer
       center={MARINE_DRIVE_CENTER}
@@ -39,9 +40,12 @@ export default function MapView({ places }: MapViewProps) {
 
       {places.map((place) => (
         // `key` lets React tell the pins apart when the list changes.
-        <Marker key={place.slug} position={[place.latitude, place.longitude]}>
-          <Popup>{place.name}</Popup>
-        </Marker>
+        <Marker
+          key={place.slug}
+          position={[place.latitude, place.longitude]}
+          // Leaflet events are passed through `eventHandlers`. A tap counts as a click.
+          eventHandlers={{ click: () => onSelectPlace(place) }}
+        />
       ))}
     </MapContainer>
   )

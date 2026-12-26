@@ -16,3 +16,8 @@ export interface PlaceSummary {
   source: string | null
   last_verified: string | null // a date like "2026-12-25"; JSON has no date type
 }
+
+// Mirrors PlaceDetail: one place including its full story.
+export interface PlaceDetail extends PlaceSummary {
+  story: string | null
+}
