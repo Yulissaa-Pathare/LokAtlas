@@ -1,0 +1,22 @@
+# Runs PostgreSQL with the PostGIS extension in a Docker container.
+# Start:  docker compose up -d     Stop:  docker compose down
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      # Read from .env in this folder (Docker Compose loads it automatically).
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432" # your computer's port 5432 -> the container's port 5432
+    volumes:
+      # Keep the data in a named volume so it survives "docker compose down".
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db_data:
