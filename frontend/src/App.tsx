@@ -4,6 +4,8 @@ import CategoryFilter from './components/CategoryFilter'
 import MapView from './components/MapView'
 import PlaceCard from './components/PlaceCard'
 import StoryView from './components/StoryView'
+import TakeHomePanel from './components/TakeHomePanel'
+import { useTakeHomeList } from './hooks/useTakeHomeList'
 import type { Category, PlaceSummary } from './types/place'
 
 export default function App() {
@@ -14,6 +16,9 @@ export default function App() {
   const [selectedPlace, setSelectedPlace] = useState<PlaceSummary | null>(null)
   // True while the full-screen story of the selected (culture) place is open.
   const [isStoryOpen, setIsStoryOpen] = useState(false)
+  // The souvenir checklist lives here so the card and the panel share one copy of it.
+  const takeHome = useTakeHomeList()
+  const [isTakeHomeOpen, setIsTakeHomeOpen] = useState(false)
   // The chosen filter, or null for "All".
   const [category, setCategory] = useState<Category | null>(null)
 
@@ -44,11 +49,31 @@ export default function App() {
   function handleCategoryChange(newCategory: Category | null) {
     setCategory(newCategory)
     setSelectedPlace(null) // close the card; its pin may disappear with the new filter
+    setIsStoryOpen(false)
+  }
+
+  // Only one bottom sheet shows at a time: opening a card closes the checklist, and the reverse.
+  function handleSelectPlace(place: PlaceSummary) {
+    setIsTakeHomeOpen(false)
+    setSelectedPlace(place)
+  }
+
+  function handleOpenTakeHome() {
+    setSelectedPlace(null)
+    setIsTakeHomeOpen(true)
+  }
+
+  function handleToggleTakeHome(slug: string) {
+    if (takeHome.items.some((item) => item.slug === slug)) {
+      takeHome.removeItem(slug)
+    } else {
+      takeHome.addItem(slug)
+    }
   }
 
   return (
     <main className="relative h-full w-full">
-      <MapView places={places} onSelectPlace={setSelectedPlace} />
+      <MapView places={places} onSelectPlace={handleSelectPlace} />
 
       <CategoryFilter selected={category} onChange={handleCategoryChange} />
 
@@ -57,6 +82,29 @@ export default function App() {
           place={selectedPlace}
           onClose={() => setSelectedPlace(null)}
           onOpenStory={() => setIsStoryOpen(true)}
+          isOnTakeHomeList={takeHome.items.some((item) => item.slug === selectedPlace.slug)}
+          onToggleTakeHome={() => handleToggleTakeHome(selectedPlace.slug)}
+        />
+      )}
+
+      {/* Opens the checklist. Hidden while a card or the checklist itself is showing. */}
+      {!selectedPlace && !isTakeHomeOpen && (
+        <button
+          type="button"
+          onClick={handleOpenTakeHome}
+          className="absolute bottom-6 left-3 z-[1000] rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-800 shadow-md"
+        >
+          Take Home ({takeHome.items.length})
+        </button>
+      )}
+
+      {isTakeHomeOpen && (
+        <TakeHomePanel
+          items={takeHome.items}
+          onToggleDone={takeHome.toggleDone}
+          onRemove={takeHome.removeItem}
+          onShowPlace={handleSelectPlace}
+          onClose={() => setIsTakeHomeOpen(false)}
         />
       )}
 

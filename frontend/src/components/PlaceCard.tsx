@@ -15,11 +15,20 @@ interface PlaceCardProps {
   onClose: () => void
   // Opens the full-screen reading view. Used for culture pins.
   onOpenStory: () => void
+  // The Take Home checklist. Only souvenir pins show the button.
+  isOnTakeHomeList: boolean
+  onToggleTakeHome: () => void
 }
 
 // A card that slides up from the bottom when a pin is tapped.
 // It shows the short info right away, and loads the full story only when asked.
-export default function PlaceCard({ place, onClose, onOpenStory }: PlaceCardProps) {
+export default function PlaceCard({
+  place,
+  onClose,
+  onOpenStory,
+  isOnTakeHomeList,
+  onToggleTakeHome,
+}: PlaceCardProps) {
   const [story, setStory] = useState<string | null>(null)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isLoadingStory, setIsLoadingStory] = useState(false)
@@ -86,6 +95,21 @@ export default function PlaceCard({ place, onClose, onOpenStory }: PlaceCardProp
         <p className="mt-2 text-sm text-gray-600">
           <span className="font-semibold">Best time:</span> {place.best_time}
         </p>
+      )}
+
+      {place.category === 'souvenir' && (
+        <button
+          type="button"
+          onClick={onToggleTakeHome}
+          aria-pressed={isOnTakeHomeList}
+          className={`mt-4 w-full rounded-lg border px-4 py-2 font-semibold ${
+            isOnTakeHomeList
+              ? 'border-green-700 bg-green-50 text-green-800'
+              : 'border-gray-900 bg-white text-gray-900 hover:bg-gray-100'
+          }`}
+        >
+          {isOnTakeHomeList ? '✓ On your Take Home list (tap to remove)' : 'Add to Take Home list'}
+        </button>
       )}
 
       {/* Culture pins have long stories, so they open in the reading view (StoryView)
