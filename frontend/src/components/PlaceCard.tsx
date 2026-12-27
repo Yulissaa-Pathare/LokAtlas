@@ -13,11 +13,13 @@ const CATEGORY_LABELS: Record<Category, string> = {
 interface PlaceCardProps {
   place: PlaceSummary
   onClose: () => void
+  // Opens the full-screen reading view. Used for culture pins.
+  onOpenStory: () => void
 }
 
 // A card that slides up from the bottom when a pin is tapped.
 // It shows the short info right away, and loads the full story only when asked.
-export default function PlaceCard({ place, onClose }: PlaceCardProps) {
+export default function PlaceCard({ place, onClose, onOpenStory }: PlaceCardProps) {
   const [story, setStory] = useState<string | null>(null)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isLoadingStory, setIsLoadingStory] = useState(false)
@@ -86,7 +88,19 @@ export default function PlaceCard({ place, onClose }: PlaceCardProps) {
         </p>
       )}
 
-      {!isExpanded && (
+      {/* Culture pins have long stories, so they open in the reading view (StoryView)
+          instead of expanding inside the card. */}
+      {place.category === 'culture' && (
+        <button
+          type="button"
+          onClick={onOpenStory}
+          className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-700"
+        >
+          Read the story
+        </button>
+      )}
+
+      {place.category !== 'culture' && !isExpanded && (
         <button
           type="button"
           onClick={handleReadMore}

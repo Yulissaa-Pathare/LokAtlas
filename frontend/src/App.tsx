@@ -3,6 +3,7 @@ import { fetchPlaces } from './api/places'
 import CategoryFilter from './components/CategoryFilter'
 import MapView from './components/MapView'
 import PlaceCard from './components/PlaceCard'
+import StoryView from './components/StoryView'
 import type { Category, PlaceSummary } from './types/place'
 
 export default function App() {
@@ -11,6 +12,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   // The place whose card is open, or null when no card is showing.
   const [selectedPlace, setSelectedPlace] = useState<PlaceSummary | null>(null)
+  // True while the full-screen story of the selected (culture) place is open.
+  const [isStoryOpen, setIsStoryOpen] = useState(false)
   // The chosen filter, or null for "All".
   const [category, setCategory] = useState<Category | null>(null)
 
@@ -50,7 +53,16 @@ export default function App() {
       <CategoryFilter selected={category} onChange={handleCategoryChange} />
 
       {selectedPlace && (
-        <PlaceCard place={selectedPlace} onClose={() => setSelectedPlace(null)} />
+        <PlaceCard
+          place={selectedPlace}
+          onClose={() => setSelectedPlace(null)}
+          onOpenStory={() => setIsStoryOpen(true)}
+        />
+      )}
+
+      {/* Closing the story goes back to the card, because selectedPlace is still set. */}
+      {selectedPlace && isStoryOpen && (
+        <StoryView place={selectedPlace} onClose={() => setIsStoryOpen(false)} />
       )}
 
       {/* Status messages float below the filter bar. z-[1000] puts them above Leaflet's layers. */}
